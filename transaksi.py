@@ -191,7 +191,6 @@ def catat_jenis_kas(jenis):
 
         tanggal = input_tanggal()
 
-        # nim dan minggu cuma diminta kalau tanggal nggak dibatalin
         if tanggal is not None:
             while True:
                 nim = input_nim("Masukkan NIM anggota: ")
@@ -202,7 +201,6 @@ def catat_jenis_kas(jenis):
                     print("\nNIM tidak terdaftar!\n")
                     continue
 
-                # tampilin tabel minggu, yang udah lunas nggak bisa dipilih
                 minggu = input_minggu(JUMLAH_MINGGU, daftar_minggu_lunas(nim))
                 break
 
@@ -212,7 +210,6 @@ def catat_jenis_kas(jenis):
                 break
             continue
 
-        # konfirmasi valid: tampilin ringkasan
         print("\n--- RINGKASAN TRANSAKSI ---")
         print("Tanggal  :", tanggal)
         print("NIM      :", nim)
@@ -236,7 +233,6 @@ def catat_jenis_kas(jenis):
         print(f"Total kas tanggal {tanggal}: Rp{int(trx['nominal'])}")
         tampilkan_total_kas()
 
-        # konfirmasi tambah lagi / keluar
         while True:
             lagi = konfirmasi("Tambah transaksi kas lagi?")
             if lagi:
@@ -250,7 +246,6 @@ def catat_jenis_kas(jenis):
         if not lagi:
             break
 
-    # catat berapa pembayaran yang ditambah, lalu balik ke menu transaksi
     print(f"\nJumlah pembayaran kas yang ditambahkan: {jumlah_ditambah}")
     print(f"Total pemasukan sesi ini: Rp{int(jumlah_ditambah * NOMINAL_KAS)}")
     tombol_kembali()
@@ -387,14 +382,13 @@ def edit_transaksi():
     tombol_kembali()
 
 
-def nilai_urut(trx, kunci):
-    if kunci == "tanggal":
-        try:
-            return datetime.strptime(trx.get("tanggal", "-"), "%d-%m-%Y")
-        except ValueError:
-            return datetime.min
-    return trx[kunci]
+# fungsi pembantu untuk mengambil nilai nominal saat sorting
+def ambil_nominal(trx):
+    return trx["nominal"]
 
+# fungsi pembantu untuk mengubah string tanggal menjadi objek datetime saat sorting
+def ambil_tanggal(trx):
+    return datetime.strptime(trx["tanggal"], "%d-%m-%Y")
 
 def urutkan_transaksi():
     while True:
@@ -415,39 +409,17 @@ def urutkan_transaksi():
         if pilihan is None:
             return
 
-        # salin list asli biar urutan data utama di data_transaksi nggak ikut berantakan
-        hasil = data_transaksi.copy()
+        salinan = data_transaksi.copy()
 
-        # tentuin key dictionary dan arah urutan sesuai pilihan user
+        # urutkan data menggunakan fungsi bawaan sorted() sesuai pilihan user
         if pilihan == "Nominal Terbesar":
-            kunci = "nominal"
-            besar_ke_kecil = True
+            hasil = sorted(salinan, key=ambil_nominal, reverse=True)
         elif pilihan == "Nominal Terkecil":
-            kunci = "nominal"
-            besar_ke_kecil = False
+            hasil = sorted(salinan, key=ambil_nominal, reverse=False)
         elif pilihan == "Tanggal Terlama":
-            kunci = "tanggal"
-            besar_ke_kecil = False
+            hasil = sorted(salinan, key=ambil_tanggal, reverse=False)
         elif pilihan == "Tanggal Terbaru":
-            kunci = "tanggal"
-            besar_ke_kecil = True
-
-        # proses bubble sort: bandingin data bersebelahan lalu tukar posisinya kalau belum urut
-        n = len(hasil)
-        for i in range(n):
-            for j in range(0, n - i - 1):
-                nilai_kiri = nilai_urut(hasil[j], kunci)
-                nilai_kanan = nilai_urut(hasil[j + 1], kunci)
-
-                if besar_ke_kecil:
-                    perlu_tukar = nilai_kiri < nilai_kanan
-                else:
-                    perlu_tukar = nilai_kiri > nilai_kanan
-
-                if perlu_tukar:
-                    sementara = hasil[j]
-                    hasil[j] = hasil[j + 1]
-                    hasil[j + 1] = sementara
+            hasil = sorted(salinan, key=ambil_tanggal, reverse=True)
 
         print("\nHASIL SORTING")
         print(buat_tabel_transaksi(hasil))
