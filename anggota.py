@@ -1,22 +1,7 @@
+from data import *
+from tampilan import *
 from prettytable import PrettyTable
 from colorama import Fore, Style
-
-from data import (
-    data_anggota,
-    data_pembayaran_kas,
-    simpan_data_pembayaran_kas,
-    simpan_data_anggota,
-    cari_index_anggota
-)
-from tampilan import (
-    clear,
-    header,
-    pilih_menu,
-    input_nim,
-    input_nama,
-    konfirmasi,
-    tombol_kembali
-)
 
 def tampilkan_tabel_anggota():
     tabel = PrettyTable()
@@ -32,14 +17,12 @@ def tampilkan_tabel_anggota():
         nomor += 1
     print(tabel)
 
-
 def hitung_pembayaran(nim):
     jumlah = 0
     for p in data_pembayaran_kas:
         if p["nim"] == nim and not p.get("anggota_dihapus", False):
             jumlah += 1
     return jumlah
-
 
 def pilih_anggota(pesan):
     tampilkan_tabel_anggota()
@@ -53,7 +36,6 @@ def pilih_anggota(pesan):
             print("Anggota dengan NIM tersebut tidak ditemukan!")
         else:
             return index
-
 
 def tambah_anggota():
     clear()
@@ -152,6 +134,7 @@ def edit_anggota():
         for p in data_pembayaran_kas:
             if p["nim"] == nim_lama and not p.get("anggota_dihapus", False):
                 p["nim"] = nim_baru
+        simpan_data_pembayaran_kas()
 
     print("\nData anggota berhasil diperbarui!")
     simpan_data_anggota()
@@ -187,6 +170,7 @@ def hapus_anggota():
 
         data_anggota.pop(index)
         simpan_data_anggota()
+        simpan_data_pembayaran_kas()
         print("\nAnggota berhasil dihapus!")
     else:
         print("\nPenghapusan dibatalkan.")

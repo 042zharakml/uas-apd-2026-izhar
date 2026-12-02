@@ -5,7 +5,6 @@ from prettytable import PrettyTable
 from colorama import Fore, Style
 from datetime import datetime
 
-
 def hitung_saldo():
     total_pemasukan = 0
     total_pengeluaran = 0
@@ -18,10 +17,8 @@ def hitung_saldo():
 
     return total_pemasukan - total_pengeluaran
 
-
 def tampilkan_total_kas():
     print(f"\nTotal kas keseluruhan: Rp{int(hitung_saldo())}")
-
 
 def buat_tabel_transaksi(daftar):
     tabel = PrettyTable()
@@ -47,16 +44,16 @@ def buat_tabel_transaksi(daftar):
     tabel.align = "l"
     return tabel
 
-
 def hitung_kas_terbayar(nim, minggu):
     total_kas = 0
 
     for p in data_pembayaran_kas:
-        if p["nim"] == nim and p["minggu"] == minggu:
+        if (p["nim"] == nim
+                and p["minggu"] == minggu
+                and not p.get("anggota_dihapus", False)):
             total_kas += p["nominal"]
 
     return total_kas
-
 
 def daftar_minggu_lunas(nim):
     lunas = set()
@@ -67,12 +64,14 @@ def daftar_minggu_lunas(nim):
 
     return lunas
 
-
 def riwayat_kas_anggota(nim):
-    hasil = [p for p in data_pembayaran_kas if p["nim"] == nim]
+    hasil = []
+    for p in data_pembayaran_kas:
+        if p["nim"] == nim and not p.get("anggota_dihapus", False):
+            hasil.append(p)
+
     hasil.sort(key=lambda p: p["minggu"])
     return hasil
-
 
 def buat_tabel_kas_anggota(nim):
     tabel = PrettyTable()
@@ -88,7 +87,6 @@ def buat_tabel_kas_anggota(nim):
 
     tabel.align = "l"
     return tabel
-
 
 def simpan_transaksi(tanggal, jenis, tipe, nominal, keterangan):
     transaksi_baru = {
@@ -124,7 +122,6 @@ def simpan_kas_harian(tanggal, jenis, nim, minggu, nominal):
             "keterangan": ""
         }
         data_transaksi.append(trx)
-        simpan_data_transaksi()
 
     trx["nominal"] += nominal
 
@@ -135,13 +132,14 @@ def simpan_kas_harian(tanggal, jenis, nim, minggu, nominal):
         "minggu": minggu,
         "nominal": nominal
     })
-    simpan_data_pembayaran_kas()
 
     jumlah = sum(1 for p in data_pembayaran_kas if p["kode"] == trx["kode"])
     trx["keterangan"] = f"Pembayaran kas ({jumlah} pembayaran)"
 
-    return trx
+    simpan_data_transaksi()
+    simpan_data_pembayaran_kas()
 
+    return trx
 
 def tambah_transaksi():
     while True:
@@ -173,7 +171,6 @@ def tambah_transaksi():
         elif jenis.lower() == "umum":
             catat_jenis_umum(jenis)
             return
-
 
 def catat_jenis_kas(jenis):
     if len(data_anggota) == 0:
@@ -253,7 +250,6 @@ def catat_jenis_kas(jenis):
     print(f"Total pemasukan sesi ini: Rp{int(jumlah_ditambah * NOMINAL_KAS)}")
     tombol_kembali()
 
-
 def catat_jenis_umum(jenis):
     clear()
     print("=== CATAT TRANSAKSI UMUM ===")
@@ -297,7 +293,6 @@ def catat_jenis_umum(jenis):
 
     tombol_kembali()
 
-
 def lihat_transaksi():
     clear()
     print("=== RIWAYAT TRANSAKSI ===")
@@ -318,7 +313,6 @@ def lihat_transaksi():
 
     if pilihan == "Urutkan Transaksi":
         urutkan_transaksi()
-
 
 def edit_transaksi():
     clear()
@@ -378,20 +372,18 @@ def edit_transaksi():
 
     trx["nominal"] = nominal_baru
     trx["keterangan"] = keterangan_baru.strip()
+    simpan_data_transaksi()
 
     print("\nTransaksi berhasil diperbarui!")
     tampilkan_total_kas()
 
     tombol_kembali()
 
-
 def ambil_nominal(trx):
     return trx["nominal"]
 
-
 def ambil_tanggal(trx):
     return datetime.strptime(trx["tanggal"], "%d-%m-%Y")
-
 
 def urutkan_transaksi():
     while True:
