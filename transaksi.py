@@ -269,7 +269,7 @@ def catat_jenis_umum(jenis):
 
     while True:
         print("\nKetik x untuk kembali.")
-        nominal = input_nominal("Masukkan nominal: Rp")
+        nominal = input_nominal("Masukkan nominal: Rp ")
         if nominal is None:
             return
         nominal = int(nominal)
@@ -348,7 +348,7 @@ def edit_transaksi():
         return
 
     print("\nKetik x untuk kembali (isi 0 jika transaksi dibatalkan).")
-    nominal_baru = input_nominal("Masukkan nominal baru: Rp", boleh_nol=True)
+    nominal_baru = input_nominal("Masukkan nominal baru: Rp ", boleh_nol=True)
     if nominal_baru is None:
         return
     nominal_baru = int(nominal_baru)
