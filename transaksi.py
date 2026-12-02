@@ -47,6 +47,7 @@ def buat_tabel_transaksi(daftar):
     tabel.align = "l"
     return tabel
 
+
 def hitung_kas_terbayar(nim, minggu):
     total_kas = 0
 
@@ -100,6 +101,7 @@ def simpan_transaksi(tanggal, jenis, tipe, nominal, keterangan):
     }
 
     data_transaksi.append(transaksi_baru)
+    simpan_data_transaksi()
     return transaksi_baru["kode"]
 
 
@@ -122,6 +124,7 @@ def simpan_kas_harian(tanggal, jenis, nim, minggu, nominal):
             "keterangan": ""
         }
         data_transaksi.append(trx)
+        simpan_data_transaksi()
 
     trx["nominal"] += nominal
 
@@ -132,6 +135,7 @@ def simpan_kas_harian(tanggal, jenis, nim, minggu, nominal):
         "minggu": minggu,
         "nominal": nominal
     })
+    simpan_data_pembayaran_kas()
 
     jumlah = sum(1 for p in data_pembayaran_kas if p["kode"] == trx["kode"])
     trx["keterangan"] = f"Pembayaran kas ({jumlah} pembayaran)"
@@ -179,7 +183,7 @@ def catat_jenis_kas(jenis):
         tombol_kembali()
         return
 
-    jumlah_ditambah = 0  # buat nyatet berapa pembayaran yang berhasil ditambah
+    jumlah_ditambah = 0  
 
     while True:
         clear()
@@ -224,7 +228,6 @@ def catat_jenis_kas(jenis):
             input("Tekan Enter untuk lanjut...")
             continue
 
-        # simpan: digabung ke 1 riwayat per hari, detail nim/minggu disimpen terpisah
         trx = simpan_kas_harian(tanggal, jenis, nim, minggu, NOMINAL_KAS)
         jumlah_ditambah += 1
 
@@ -382,13 +385,13 @@ def edit_transaksi():
     tombol_kembali()
 
 
-# fungsi pembantu untuk mengambil nilai nominal saat sorting
 def ambil_nominal(trx):
     return trx["nominal"]
 
-# fungsi pembantu untuk mengubah string tanggal menjadi objek datetime saat sorting
+
 def ambil_tanggal(trx):
     return datetime.strptime(trx["tanggal"], "%d-%m-%Y")
+
 
 def urutkan_transaksi():
     while True:
@@ -411,7 +414,6 @@ def urutkan_transaksi():
 
         salinan = data_transaksi.copy()
 
-        # urutkan data menggunakan fungsi bawaan sorted() sesuai pilihan user
         if pilihan == "Nominal Terbesar":
             hasil = sorted(salinan, key=ambil_nominal, reverse=True)
         elif pilihan == "Nominal Terkecil":
