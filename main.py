@@ -1,9 +1,9 @@
-# from anggota import (
-#     tambah_anggota,
-#     lihat_anggota,
-#     edit_anggota,
-#     hapus_anggota
-# )
+from anggota import (
+    tambah_anggota,
+    lihat_anggota,
+    edit_anggota,
+    hapus_anggota
+)
 
 from transaksi import (
     tambah_transaksi,
@@ -16,41 +16,41 @@ from tampilan import *
 from prettytable import PrettyTable
 from colorama import Fore, Style
 
-# def menu_anggota():
-#     while True:
-#         clear()
+def menu_anggota():
+    while True:
+        clear()
 
-#         tabel_menu = PrettyTable()
-#         tabel_menu.field_names = [Fore.YELLOW + "No", "Menu" + Style.RESET_ALL]
-#         tabel_menu.align = "l"
+        tabel_menu = PrettyTable()
+        tabel_menu.field_names = [Fore.YELLOW + "No", "Menu" + Style.RESET_ALL]
+        tabel_menu.align = "l"
 
-#         tabel_menu.add_row(["1", "Tambah Anggota"])
-#         tabel_menu.add_row(["2", "Lihat Anggota"])
-#         tabel_menu.add_row(["3", "Edit Anggota"])
-#         tabel_menu.add_row(["4", "Hapus Anggota"])
-#         tabel_menu.add_row(["5", "Kembali ke Menu Utama"])
+        tabel_menu.add_row(["1", "Tambah Anggota"])
+        tabel_menu.add_row(["2", "Lihat Anggota"])
+        tabel_menu.add_row(["3", "Edit Anggota"])
+        tabel_menu.add_row(["4", "Hapus Anggota"])
+        tabel_menu.add_row(["5", "Kembali ke Menu Utama"])
 
-#         print("\n=== MENU ANGGOTA ===")
-#         print(tabel_menu)
+        print("\n=== MENU ANGGOTA ===")
+        print(tabel_menu)
 
-#         pilihan = pilih_menu(
-#             "Pilih menu anggota:",
-#             ["Tambah Anggota", "Lihat Anggota", "Edit Anggota", "Hapus Anggota"],
-#             teks_kembali="Kembali ke Menu Utama"
-#         )
+        pilihan = pilih_menu(
+            "Pilih menu anggota",
+            ["Tambah Anggota", "Lihat Anggota", "Edit Anggota", "Hapus Anggota"],
+            teks_kembali="Kembali ke Menu Utama"
+        )
 
-#         if pilihan == "Tambah Anggota":
-#             # tambah_anggota()
-#         elif pilihan == "Lihat Anggota":
-#             # lihat_anggota()
-#         elif pilihan == "Edit Anggota":
-#             # edit_anggota()
-#         elif pilihan == "Hapus Anggota":
-#             # hapus_anggota()
-#         elif pilihan is None:
-#             return
+        if pilihan == "Tambah Anggota":
+            tambah_anggota()
+        elif pilihan == "Lihat Anggota":
+            lihat_anggota()
+        elif pilihan == "Edit Anggota":
+            edit_anggota()
+        elif pilihan == "Hapus Anggota":
+            hapus_anggota()
+        elif pilihan is None:
+            return
 
-# sub-menu khusus fitur transaksi
+
 def menu_transaksi():
     while True:
         clear()
@@ -68,7 +68,7 @@ def menu_transaksi():
         print(tabel_menu)
 
         pilihan = pilih_menu(
-            "Pilih menu transaksi:",
+            "Pilih menu transaksi",
             ["Tambah Transaksi", "Lihat Transaksi", "Edit Transaksi"],
             teks_kembali="Kembali ke Menu Utama"
         )
@@ -82,13 +82,13 @@ def menu_transaksi():
         elif pilihan is None:
             return
 
+
 def main():
     while True:
         pilihan = menu_utama()
 
         if pilihan == "Anggota":
-            # menu_anggota()
-            return
+            menu_anggota()
         elif pilihan == "Transaksi":
             menu_transaksi()
         elif pilihan == "Laporan Keuangan":
@@ -97,7 +97,6 @@ def main():
             clear()
             print("=" * 50)
             print("TERIMA KASIH TELAH MENGGUNAKAN OUR CASH")
-            print("PROGRAM SELESAI")
             print("=" * 50)
             break
 

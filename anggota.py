@@ -4,6 +4,8 @@ from colorama import Fore, Style
 from data import (
     data_anggota,
     data_pembayaran_kas,
+    simpan_data_pembayaran_kas,
+    simpan_data_anggota,
     cari_index_anggota
 )
 from tampilan import (
@@ -15,6 +17,7 @@ from tampilan import (
     konfirmasi,
     tombol_kembali
 )
+
 def tampilkan_tabel_anggota():
     tabel = PrettyTable()
     tabel.field_names = [
@@ -29,12 +32,14 @@ def tampilkan_tabel_anggota():
         nomor += 1
     print(tabel)
 
+
 def hitung_pembayaran(nim):
     jumlah = 0
     for p in data_pembayaran_kas:
         if p["nim"] == nim and not p.get("anggota_dihapus", False):
             jumlah += 1
     return jumlah
+
 
 def pilih_anggota(pesan):
     tampilkan_tabel_anggota()
@@ -48,6 +53,7 @@ def pilih_anggota(pesan):
             print("Anggota dengan NIM tersebut tidak ditemukan!")
         else:
             return index
+
 
 def tambah_anggota():
     clear()
@@ -70,6 +76,7 @@ def tambah_anggota():
         "nim": nim,
         "nama": nama.title()
     })
+    simpan_data_anggota()
     print(f"\nAnggota {nama.title()} berhasil ditambahkan!")
     tombol_kembali()
 
@@ -147,6 +154,7 @@ def edit_anggota():
                 p["nim"] = nim_baru
 
     print("\nData anggota berhasil diperbarui!")
+    simpan_data_anggota()
     tombol_kembali()
 
 def hapus_anggota():
@@ -172,13 +180,13 @@ def hapus_anggota():
         print("Riwayat tidak dihapus, hanya ditandai sebagai anggota dihapus.")
 
     if konfirmasi(f"Yakin ingin menghapus {anggota['nama']} ({anggota['nim']})?"):
-        # tandai pembayaran milik anggota ini, simpan namanya buat arsip
         for p in data_pembayaran_kas:
             if p["nim"] == anggota["nim"] and not p.get("anggota_dihapus", False):
                 p["anggota_dihapus"] = True
                 p["nama_anggota"] = anggota["nama"]
 
         data_anggota.pop(index)
+        simpan_data_anggota()
         print("\nAnggota berhasil dihapus!")
     else:
         print("\nPenghapusan dibatalkan.")
