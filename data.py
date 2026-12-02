@@ -35,7 +35,7 @@ def cari_index_anggota(nim):
 
     return -1
 
-# fungsi buat nyari posisi index transaksi berdasarkan kode
+# fungsi buat nyari posisi index transaksi berdasarkan kode transaksi
 def cari_index_transaksi(kode):
     for i in range(len(data_transaksi)):
         if data_transaksi[i]["kode"] == kode:

@@ -11,7 +11,7 @@ from transaksi import (
     edit_transaksi,
 )
 
-# from laporan import laporan_keuangan
+from laporan import laporan_keuangan
 from tampilan import *
 from prettytable import PrettyTable
 from colorama import Fore, Style
@@ -92,8 +92,7 @@ def main():
         elif pilihan == "Transaksi":
             menu_transaksi()
         elif pilihan == "Laporan Keuangan":
-            # laporan_keuangan()
-            return
+            laporan_keuangan()
         elif pilihan is None:
             clear()
             print("=" * 50)
