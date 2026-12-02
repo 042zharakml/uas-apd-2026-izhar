@@ -1,7 +1,9 @@
 import inquirer
 from os import system, name
+from datetime import datetime
 from prettytable import PrettyTable
 from colorama import Fore, Style
+from data import MULAI_KAS
 
 
 def clear():
@@ -106,11 +108,12 @@ def input_nama(pesan):
 
 
 # fungsi buat minta input angka uang dan validasi biar nggak huruf atau minus
-def input_nominal(pesan):
+# ketik 'x' untuk batal/kembali, sehingga angka 0 bisa dipakai saat edit transaksi
+def input_nominal(pesan, boleh_nol=False):
     while True:
         nilai = input(pesan).strip()
 
-        if nilai == "0":
+        if nilai.lower() == "x":
             return None
 
         try:
@@ -118,13 +121,47 @@ def input_nominal(pesan):
                 nilai.replace(".", "").replace(",", ".")
             )
 
-            if nominal > 0:
-                return nominal
-
-            print("Nominal harus lebih dari 0!")
+            if boleh_nol:
+                if nominal >= 0:
+                    return nominal
+                print("Nominal tidak boleh kurang dari 0!")
+            else:
+                if nominal > 0:
+                    return nominal
+                print("Nominal harus lebih dari 0!")
 
         except ValueError:
-            print("Nominal harus berupa angka!")
+            print("Nominal harus berupa angka (atau ketik 'x' untuk batal)!")
+
+
+# fungsi buat validasi input tanggal format DD-MM-YYYY (Enter = hari ini)
+def input_tanggal(prompt="Masukkan tanggal (DD-MM-YYYY, Enter = hari ini): "):
+    batas_awal = datetime.strptime(MULAI_KAS, "%d-%m-%Y").date()
+
+    while True:
+        teks = input(prompt).strip()
+
+        if teks == "0":
+            return None
+
+        if teks == "":
+            tanggal = datetime.now()
+        else:
+            try:
+                tanggal = datetime.strptime(teks, "%d-%m-%Y")
+            except ValueError:
+                print("Format tanggal salah! Contoh: 25-12-2026\n")
+                continue
+
+        if tanggal.date() < batas_awal:
+            print(f"Tanggal tidak boleh sebelum kas dimulai ({MULAI_KAS})!\n")
+            continue
+
+        if tanggal.date() > datetime.now().date():
+            print("Tanggal tidak boleh lebih dari hari ini!\n")
+            continue
+
+        return tanggal.strftime("%d-%m-%Y")
 
 
 # fungsi buat nampilin pilihan konfirmasi ya/tidak (tanpa tombol kembali tambahan)
@@ -149,17 +186,39 @@ def tombol_kembali():
     input("\nTekan Enter untuk kembali...")
 
 
-# fungsi buat nampilin daftar angka minggu dan minta user milih nomor minggunya
-def input_minggu(jumlah_minggu):
+# fungsi buat nampilin tabel daftar minggu beserta status lunas dan minta user milih minggunya
+def input_minggu(jumlah_minggu, minggu_lunas=None):
+    info_lunas = minggu_lunas is not None
+    if not info_lunas:
+        minggu_lunas = set()
+
+    if info_lunas and len(minggu_lunas) >= jumlah_minggu:
+        print("\nSemua minggu sudah lunas!")
+        input("Tekan Enter untuk kembali...")
+        return None
+
     print("\nDAFTAR MINGGU")
 
-    for i in range(1, jumlah_minggu + 1):
-        print(i, end=" ")
+    tabel = PrettyTable()
+    tabel.field_names = ["Minggu", "Keterangan"]
+    tabel.header = False
 
-    print("\nKetik 0 untuk kembali ke menu utama.")
+    for i in range(1, jumlah_minggu + 1):
+        if i in minggu_lunas:
+            keterangan = "Lunas"
+        elif info_lunas:
+            keterangan = "Belum lunas"
+        else:
+            keterangan = "-"
+        tabel.add_row([i, keterangan])
+
+    tabel.align = "l"
+    print(tabel)
+
+    print("Ketik 0 untuk kembali.")
 
     while True:
-        pilihan = input("Pilih minggu: ")
+        pilihan = input("Pilih minggu: ").strip()
 
         if pilihan == "0":
             return None
@@ -167,10 +226,12 @@ def input_minggu(jumlah_minggu):
         try:
             minggu = int(pilihan)
 
-            if minggu >= 1 and minggu <= jumlah_minggu:
-                return minggu
-            else:
+            if minggu < 1 or minggu > jumlah_minggu:
                 print("Minggu tidak tersedia!")
+            elif minggu in minggu_lunas:
+                print("Minggu ini sudah lunas, pilih minggu lain!")
+            else:
+                return minggu
 
         except ValueError:
             print("Masukkan nomor minggu yang benar!")

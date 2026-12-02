@@ -1,5 +1,6 @@
-NOMINAL_KAS = 20000
-JUMLAH_MINGGU = 8
+NOMINAL_KAS = 5000
+JUMLAH_MINGGU = 4
+MULAI_KAS = "01-06-2026"
 
 JENIS_TRANSAKSI = ("Kas", "Umum")
 TIPE_TRANSAKSI = ("Pemasukan", "Pengeluaran")
@@ -19,53 +20,30 @@ data_anggota = [
     # }
 ]
 
-data_transaksi = [
-    # {
-    #     "kode": "TRX0001",
-    #     "nim": "2609101001",
-    #     "minggu": 1,
-    #     "jenis": "Kas",
-    #     "tipe": "Pemasukan",
-    #     "nominal": 20000.0,
-    #     "keterangan": "Bayar kas minggu 1"
-    # },
-    # {
-    #     "kode": "TRX0002",
-    #     "nim": "2609101002",
-    #     "minggu": 1,
-    #     "jenis": "Kas",
-    #     "tipe": "Pemasukan",
-    #     "nominal": 20000.0,
-    #     "keterangan": "Bayar kas minggu 1"
-    # },
-    # {
-    #     "kode": "TRX0003",
-    #     "nim": "2609101001",
-    #     "minggu": 2,
-    #     "jenis": "Umum",
-    #     "tipe": "Pengeluaran",
-    #     "nominal": 10000.0,
-    #     "keterangan": "Beli spidol dan penghapus"
-    # }
-]
+data_transaksi = []
+
+# menyimpan detail pembayaran kas per anggota:
+# {"kode", "tanggal", "nim", "minggu", "nominal"}
+data_pembayaran_kas = []
+
 
 # fungsi buat nyari posisi index anggota berdasarkan nim
 def cari_index_anggota(nim):
     for i in range(len(data_anggota)):
         if data_anggota[i]["nim"] == nim:
             return i
-        
+
     return -1
 
-# fungsi buat nyari posisi index data transaksi berdasarkan kode
+# fungsi buat nyari posisi index transaksi berdasarkan kode
 def cari_index_transaksi(kode):
     for i in range(len(data_transaksi)):
         if data_transaksi[i]["kode"] == kode:
             return i
-        
+
     return -1
 
-# fungsi buat bikin kode transaksi otomatis yang aman dari duplikat saat ada data dihapus
+# fungsi buat bikin kode transaksi otomatis yang aman dari duplikat
 def buat_kode_transaksi():
     if len(data_transaksi) == 0:
         urutan = 1
