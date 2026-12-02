@@ -50,7 +50,6 @@ def menu_anggota():
         elif pilihan is None:
             return
 
-
 def menu_transaksi():
     while True:
         clear()
@@ -82,23 +81,33 @@ def menu_transaksi():
         elif pilihan is None:
             return
 
-
 def main():
-    while True:
-        pilihan = menu_utama()
+    try:
+        while True:
+            pilihan = menu_utama()
 
-        if pilihan == "Anggota":
-            menu_anggota()
-        elif pilihan == "Transaksi":
-            menu_transaksi()
-        elif pilihan == "Laporan Keuangan":
-            laporan_keuangan()
-        elif pilihan is None:
-            clear()
-            print("=" * 50)
-            print("TERIMA KASIH TELAH MENGGUNAKAN OUR CASH")
-            print("=" * 50)
-            break
+            if pilihan == "Anggota":
+                menu_anggota()
+
+            elif pilihan == "Transaksi":
+                menu_transaksi()
+
+            elif pilihan == "Laporan Keuangan":
+                laporan_keuangan()
+
+            elif pilihan is None:
+                clear()
+                print("=" * 50)
+                print("TERIMA KASIH TELAH MENGGUNAKAN OUR CASH")
+                print("=" * 50)
+                break
+
+    except (KeyboardInterrupt, EOFError):
+        clear()
+        print("\n" + "=" * 50)
+        print("PROGRAM DIHENTIKAN OLEH PENGGUNA")
+        print("TERIMA KASIH TELAH MENGGUNAKAN OUR CASH")
+        print("=" * 50)
 
 if __name__ == "__main__":
     main()

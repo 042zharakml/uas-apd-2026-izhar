@@ -5,23 +5,21 @@ from prettytable import PrettyTable
 from colorama import Fore, Style
 from data import MULAI_KAS
 
-
 def clear():
     if name == "nt":
         system("cls")
     else:
         system("clear")
-
-
+        
 def header():
     print("=" * 65)
     print("OUR CASH".center(65))
     print("SISTEM PENGELOLAAN KAS".center(65))
     print("=" * 65)
 
+def tombol_kembali():
+    input("\nTekan Enter untuk kembali...")
 
-# fungsi buat nampilin menu pilihan pakai tombol panah atas/bawah dari inquirer
-# teks_kembali bisa disesuaikan tiap menu ("Kembali ke Menu Utama", "Keluar Program", atau None)
 def pilih_menu(pesan, pilihan, teks_kembali="Kembali ke Menu Utama"):
     daftar_pilihan = []
 
@@ -52,8 +50,6 @@ def pilih_menu(pesan, pilihan, teks_kembali="Kembali ke Menu Utama"):
 
         return hasil
 
-
-# fungsi buat minta input teks umum (seperti keterangan atau kata kunci pencarian)
 def input_teks(pesan):
     while True:
         nilai = input(pesan).strip()
@@ -66,8 +62,6 @@ def input_teks(pesan):
         else:
             return nilai
 
-
-# fungsi buat validasi input nim (wajib angka saja, tetap disimpan sebagai string)
 def input_nim(pesan):
     while True:
         try:
@@ -78,16 +72,18 @@ def input_nim(pesan):
 
             if nilai == "":
                 raise ValueError("NIM tidak boleh kosong!")
+
             elif not nilai.isdigit():
                 raise ValueError("NIM hanya boleh berisi angka!")
+
+            elif len(nilai) != 3:
+                raise ValueError("NIM harus terdiri dari tepat 3 angka!")
 
             return nilai
 
         except ValueError as e:
             print(e)
 
-
-# fungsi buat validasi input nama (wajib huruf dan spasi saja, tanpa angka atau simbol)
 def input_nama(pesan):
     while True:
         try:
@@ -98,6 +94,7 @@ def input_nama(pesan):
 
             if nilai == "":
                 raise ValueError("Nama tidak boleh kosong!")
+
             elif not nilai.replace(" ", "").isalpha():
                 raise ValueError("Nama hanya boleh berisi huruf dan spasi!")
 
@@ -106,9 +103,6 @@ def input_nama(pesan):
         except ValueError as e:
             print(e)
 
-
-# fungsi buat minta input angka uang dan validasi biar nggak huruf atau minus
-# ketik 'x' untuk batal/kembali, sehingga angka 0 bisa dipakai saat edit transaksi
 def input_nominal(pesan, boleh_nol=False):
     while True:
         nilai = input(pesan).strip()
@@ -133,8 +127,6 @@ def input_nominal(pesan, boleh_nol=False):
         except ValueError:
             print("Nominal harus berupa angka (atau ketik 'x' untuk batal)!")
 
-
-# fungsi buat validasi input tanggal format DD-MM-YYYY (Enter = hari ini)
 def input_tanggal(prompt="Masukkan tanggal (DD-MM-YYYY, Enter = hari ini): "):
     batas_awal = datetime.strptime(MULAI_KAS, "%d-%m-%Y").date()
 
@@ -163,8 +155,6 @@ def input_tanggal(prompt="Masukkan tanggal (DD-MM-YYYY, Enter = hari ini): "):
 
         return tanggal.strftime("%d-%m-%Y")
 
-
-# fungsi buat nampilin pilihan konfirmasi ya/tidak (tanpa tombol kembali tambahan)
 def konfirmasi(pesan):
     pilihan = pilih_menu(
         pesan,
@@ -181,12 +171,6 @@ def konfirmasi(pesan):
     return None
 
 
-# fungsi sederhana buat nahan layar sebelum balik ke menu sebelumnya
-def tombol_kembali():
-    input("\nTekan Enter untuk kembali...")
-
-
-# fungsi buat nampilin tabel daftar minggu beserta status lunas dan minta user milih minggunya
 def input_minggu(jumlah_minggu, minggu_lunas=None):
     info_lunas = minggu_lunas is not None
     if not info_lunas:
@@ -236,8 +220,6 @@ def input_minggu(jumlah_minggu, minggu_lunas=None):
         except ValueError:
             print("Masukkan nomor minggu yang benar!")
 
-
-# fungsi buat nampilin menu utama pakai PrettyTable + inquirer
 def menu_utama():
     clear()
 
