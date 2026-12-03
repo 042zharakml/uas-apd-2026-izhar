@@ -86,8 +86,6 @@ def tambah_anggota():
     print(f"\nAnggota {nama.title()} berhasil ditambahkan!")
     tombol_kembali()
 
-
-# menampilkan detail biodata anggota, rincian minggu lunas/belum, dan riwayat transaksi kasnya
 def detail_anggota():
     clear()
     header()
