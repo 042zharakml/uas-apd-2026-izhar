@@ -2,7 +2,7 @@ import os
 import json
 
 NOMINAL_KAS = 5000
-JUMLAH_MINGGU = 4
+JUMLAH_MINGGU = 16
 MULAI_KAS = "01-06-2026"
 
 JENIS_TRANSAKSI = ("Kas", "Umum")
