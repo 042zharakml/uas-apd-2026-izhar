@@ -1,0 +1,18 @@
+[
+    {
+        "kode": "TRX0001",
+        "tanggal": "04-12-2026",
+        "jenis": "Kas",
+        "tipe": "Pemasukan",
+        "nominal": 15000,
+        "keterangan": "Pembayaran kas (3 pembayaran)"
+    },
+    {
+        "kode": "TRX0002",
+        "tanggal": "03-11-2026",
+        "jenis": "Umum",
+        "tipe": "Pemasukan",
+        "nominal": 800000,
+        "keterangan": "danusan"
+    }
+]

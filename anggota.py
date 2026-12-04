@@ -5,15 +5,19 @@ from transaksi import daftar_minggu_lunas, buat_tabel_kas_anggota
 from prettytable import PrettyTable
 from colorama import Fore, Style
 
-def tampilkan_tabel_anggota(daftar=None):
+def tampilkan_tabel_anggota(daftar=None, tampilkan_semua=False):
     if daftar is None:
-        daftar = data_anggota
+        if tampilkan_semua:
+            daftar = data_anggota 
+        else:
+            daftar = [a for a in data_anggota if a.get("status", "aktif") == "aktif"]
 
     tabel = PrettyTable()
     tabel.field_names = [
         Fore.YELLOW + "No",
         "NIM",
         "Nama",
+        "Status",
         "Minggu Lunas" + Style.RESET_ALL
     ]
     tabel.align = "l"
@@ -25,11 +29,13 @@ def tampilkan_tabel_anggota(daftar=None):
         if len(urutan_lunas) == 0:
             teks_minggu = "-"
         elif len(urutan_lunas) == JUMLAH_MINGGU:
-            teks_minggu = "1, 2, 3, 4 (Lunas Semua)"
+            teks_minggu = ", ".join(str(minggu) for minggu in urutan_lunas) + " (Lunas Semua)"
         else:
             teks_minggu = ", ".join(str(minggu) for minggu in urutan_lunas)
 
-        tabel.add_row([nomor, anggota["nim"], anggota["nama"], teks_minggu])
+        status_teks = Fore.GREEN + "Aktif" + Style.RESET_ALL if anggota.get("status", "aktif") == "aktif" else Fore.RED + "Tidak Aktif" + Style.RESET_ALL
+
+        tabel.add_row([nomor, anggota["nim"], anggota["nama"], status_teks, teks_minggu])
         nomor += 1
 
     print(tabel)
@@ -37,13 +43,13 @@ def tampilkan_tabel_anggota(daftar=None):
 def hitung_pembayaran(nim):
     jumlah = 0
     for p in data_pembayaran_kas:
-        if p["nim"] == nim and not p.get("anggota_dihapus", False):
+        if p["nim"] == nim:
             jumlah += 1
     return jumlah
 
 
-def pilih_anggota(pesan):
-    tampilkan_tabel_anggota()
+def pilih_anggota(pesan, izinkan_tidak_aktif=False):
+    tampilkan_tabel_anggota(tampilkan_semua=izinkan_tidak_aktif)
 
     print("Ketik 0 untuk batal.")
     while True:
@@ -54,6 +60,10 @@ def pilih_anggota(pesan):
         if index == -1:
             print("Anggota dengan NIM tersebut tidak ditemukan!")
         else:
+            anggota = data_anggota[index]
+            if not izinkan_tidak_aktif and anggota.get("status", "aktif") == "tidak aktif":
+                print("Anggota tersebut sudah dihapus/tidak aktif!")
+                continue
             return index
 
 
@@ -78,7 +88,8 @@ def tambah_anggota():
 
     data_anggota.append({
         "nim": nim,
-        "nama": nama.title()
+        "nama": nama.title(),
+        "status": "aktif"
     })
 
     simpan_data_anggota()
@@ -89,9 +100,8 @@ def tambah_anggota():
 def detail_anggota():
     clear()
     header()
-    print("\n=== DETAIL DATA ANGGOTA ===")
-
-    index = pilih_anggota("Masukkan NIM anggota yang ingin dilihat detailnya: ")
+    print("\n=== DETAIL DATA ANGGOTA (TERMASUK DIHAPUS) ===")
+    index = pilih_anggota("Masukkan NIM anggota yang ingin dilihat detailnya: ", izinkan_tidak_aktif=True)
     if index is None:
         return
 
@@ -120,6 +130,13 @@ def detail_anggota():
 
     tabel_info.add_row(["NIM", nim])
     tabel_info.add_row(["Nama Lengkap", anggota["nama"]])
+
+    status_anggota = anggota.get("status", "aktif")
+    if status_anggota == "aktif":
+        tabel_info.add_row(["Status", Fore.GREEN + "Anggota Aktif" + Style.RESET_ALL])
+    else:
+        tabel_info.add_row(["Status", Fore.RED + "Anggota Tidak Aktif / Dihapus" + Style.RESET_ALL])
+
     tabel_info.add_row(["Minggu Lunas", teks_lunas])
     tabel_info.add_row(["Minggu Belum Lunas", teks_belum])
     tabel_info.add_row(["Total Kas Dibayar", f"Rp{int(total_bayar)}"])
@@ -157,7 +174,7 @@ def search_anggota():
     if len(hasil) == 0:
         print("Data anggota tidak ditemukan.")
     else:
-        tampilkan_tabel_anggota(hasil)
+        tampilkan_tabel_anggota(hasil, tampilkan_semua=True)
         print(f"Ditemukan {len(hasil)} anggota.")
 
     tombol_kembali()
@@ -167,15 +184,11 @@ def lihat_anggota():
     while True:
         clear()
         header()
-        print("\n=== DAFTAR ANGGOTA ===")
 
         if len(data_anggota) == 0:
             print("\nBelum ada data anggota.")
             tombol_kembali()
             return
-
-        tampilkan_tabel_anggota()
-        print(f"Total anggota: {len(data_anggota)}\n")
 
         pilihan = pilih_menu(
             "Pilih tindakan:",
@@ -203,6 +216,11 @@ def edit_anggota():
 
     index = pilih_anggota("Masukkan NIM anggota yang ingin diedit: ")
     if index is None:
+        return
+
+    if data_anggota[index]["status"] == "tidak aktif":
+        print("\nAnggota ini sudah tidak aktif. Tidak dapat diedit.")
+        tombol_kembali()
         return
 
     anggota = data_anggota[index]
@@ -253,7 +271,7 @@ def edit_anggota():
 
     if nim_baru != nim_lama:
         for p in data_pembayaran_kas:
-            if p["nim"] == nim_lama and not p.get("anggota_dihapus", False):
+            if p["nim"] == nim_lama:
                 p["nim"] = nim_baru
         simpan_data_pembayaran_kas()
 
@@ -280,20 +298,33 @@ def hapus_anggota():
     anggota = data_anggota[index]
     jumlah = hitung_pembayaran(anggota["nim"])
 
-    if jumlah > 0:
+    if jumlah == 0:
+        if konfirmasi(f"Yakin ingin menghapus {anggota['nama']} ({anggota['nim']})?"):
+            data_anggota.pop(index)
+            simpan_data_anggota()
+            print("\nAnggota berhasil dihapus!")
+        else:
+            print("\nPenghapusan dibatalkan.")
+        tombol_kembali()
+        return
+
+    elif jumlah > 0:
         print(f"\n{anggota['nama']} memiliki {jumlah} riwayat pembayaran kas.")
         print("Riwayat tidak dihapus, hanya ditandai sebagai anggota dihapus.")
 
-    if konfirmasi(f"Yakin ingin menghapus {anggota['nama']} ({anggota['nim']})?"):
-        for p in data_pembayaran_kas:
-            if p["nim"] == anggota["nim"] and not p.get("anggota_dihapus", False):
-                p["anggota_dihapus"] = True
-                p["nama_anggota"] = anggota["nama"]
+        if konfirmasi(f"Yakin ingin menghapus {anggota['nama']} ({anggota['nim']})?"):
+            for p in data_pembayaran_kas:
+                if p["nim"] == anggota["nim"]:
+                    p["anggota_dihapus"] = True
+                    p["nama_anggota"] = anggota["nama"]  
+            simpan_data_pembayaran_kas()
 
-        data_anggota.pop(index)
-        simpan_data_anggota()
-        simpan_data_pembayaran_kas()
-        print("\nAnggota berhasil dihapus!")
-    else:
-        print("\nPenghapusan dibatalkan.")
+            for a in data_anggota:
+                if a["nim"] == anggota["nim"]:
+                    a["status"] = "tidak aktif"
+                    break
+            simpan_data_anggota()
+            print("\nAnggota berhasil dihapus!")
+        else:
+            print("\nPenghapusan dibatalkan.")
     tombol_kembali()

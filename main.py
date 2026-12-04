@@ -84,7 +84,24 @@ def menu_transaksi():
 def main():
     try:
         while True:
-            pilihan = menu_utama()
+            clear()    
+            tabel_menu = PrettyTable()
+            tabel_menu.field_names = [Fore.YELLOW + "No", "Menu" + Style.RESET_ALL]
+            tabel_menu.align = "l"
+        
+            tabel_menu.add_row(["1", "Anggota"])
+            tabel_menu.add_row(["2", "Transaksi"])
+            tabel_menu.add_row(["3", "Laporan Keuangan"])
+            tabel_menu.add_row(["4", "Keluar Program"])
+        
+            print("\n=== OUR CASH ===")
+            print(tabel_menu)
+        
+            pilihan = pilih_menu(
+                "Pilih menu:",
+                ["Anggota", "Transaksi", "Laporan Keuangan"],
+                teks_kembali="Keluar Program"
+            )
 
             if pilihan == "Anggota":
                 menu_anggota()
@@ -109,5 +126,4 @@ def main():
         print("TERIMA KASIH TELAH MENGGUNAKAN OUR CASH")
         print("=" * 50)
 
-if __name__ == "__main__":
-    main()
+main()

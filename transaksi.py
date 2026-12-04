@@ -48,10 +48,8 @@ def hitung_kas_terbayar(nim, minggu):
     total_kas = 0
 
     for p in data_pembayaran_kas:
-        if (p["nim"] == nim
-                and p["minggu"] == minggu
-                and not p.get("anggota_dihapus", False)):
-            total_kas += p["nominal"]
+            if (p["nim"] == nim and p["minggu"] == minggu):
+                total_kas += p["nominal"]
 
     return total_kas
 
@@ -67,7 +65,7 @@ def daftar_minggu_lunas(nim):
 def riwayat_kas_anggota(nim):
     hasil = []
     for p in data_pembayaran_kas:
-        if p["nim"] == nim and not p.get("anggota_dihapus", False):
+        if p["nim"] == nim:
             hasil.append(p)
 
     hasil.sort(key=lambda p: p["minggu"])
@@ -130,6 +128,7 @@ def simpan_kas_harian(tanggal, jenis, nim, minggu, nominal):
         "tanggal": tanggal,
         "nim": nim,
         "minggu": minggu,
+        "anggota_dihapus": False,
         "nominal": nominal
     })
 
@@ -182,24 +181,30 @@ def catat_jenis_kas(jenis):
 
     jumlah_ditambah = 0  
 
+    clear()
+    print("=== CATAT TRANSAKSI KAS ===")
+    print("Ketik 0 pada input untuk kembali.\n")
+    nim = None
+    minggu = None
+    tanggal = input_tanggal()
+
     while True:
         clear()
         print("=== CATAT TRANSAKSI KAS ===")
         print("Ketik 0 pada input untuk kembali.\n")
-
-        nim = None
-        minggu = None
-
-        tanggal = input_tanggal()
-
         if tanggal is not None:
             while True:
                 nim = input_nim("Masukkan NIM anggota: ")
                 if nim is None:
                     break
 
-                if cari_index_anggota(nim) == -1:
+                index_ag = cari_index_anggota(nim)
+                if index_ag == -1:
                     print("\nNIM tidak terdaftar!\n")
+                    continue
+                
+                if data_anggota[index_ag].get("status", "aktif") == "tidak aktif":
+                    print("\nAnggota ini sudah tidak aktif / keluar!\n")
                     continue
 
                 minggu = input_minggu(JUMLAH_MINGGU, daftar_minggu_lunas(nim))
@@ -322,6 +327,9 @@ def edit_transaksi():
         print("Belum ada transaksi.")
         tombol_kembali()
         return
+    
+    print(buat_tabel_transaksi(data_transaksi))
+    tampilkan_total_kas()
 
     while True:
         print("Ketik 0 pada input untuk kembali.\n")
@@ -347,7 +355,7 @@ def edit_transaksi():
         tombol_kembali()
         return
 
-    print("\nKetik x untuk kembali (isi 0 jika transaksi dibatalkan).")
+    print("\nKetik x untuk kembali dan enter jika tidak ingin mengubahh nominal(isi 0 jika transaksi dibatalkan).")
     nominal_baru = input_nominal("Masukkan nominal baru: Rp ", boleh_nol=True)
     if nominal_baru is None:
         return
@@ -357,7 +365,6 @@ def edit_transaksi():
     keterangan_baru = input_teks("Masukkan keterangan baru: ")
     if keterangan_baru is None:
         return
-
     saldo_sekarang = hitung_saldo()
 
     if trx["tipe"] == "Pengeluaran":
