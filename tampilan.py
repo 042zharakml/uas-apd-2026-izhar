@@ -2,7 +2,6 @@ import inquirer
 from os import system, name
 from datetime import datetime
 from prettytable import PrettyTable
-from colorama import Fore, Style
 from data import MULAI_KAS
 
 def clear():
@@ -220,23 +219,3 @@ def input_minggu(jumlah_minggu, minggu_lunas=None):
         except ValueError:
             print("Masukkan nomor minggu yang benar!")
 
-def menu_utama():
-    clear()
-
-    tabel_menu = PrettyTable()
-    tabel_menu.field_names = [Fore.YELLOW + "No", "Menu" + Style.RESET_ALL]
-    tabel_menu.align = "l"
-
-    tabel_menu.add_row(["1", "Anggota"])
-    tabel_menu.add_row(["2", "Transaksi"])
-    tabel_menu.add_row(["3", "Laporan Keuangan"])
-    tabel_menu.add_row(["4", "Keluar Program"])
-
-    print("\n=== OUR CASH ===")
-    print(tabel_menu)
-
-    return pilih_menu(
-        "Pilih menu:",
-        ["Anggota", "Transaksi", "Laporan Keuangan"],
-        teks_kembali="Keluar Program"
-    )

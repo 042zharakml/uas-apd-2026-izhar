@@ -1,0 +1,29 @@
+[
+    {
+        "kode": "TRX0001",
+        "tanggal": "04-12-2026",
+        "nim": "049",
+        "minggu": 1,
+        "anggota_dihapus": true,
+        "nominal": 5000,
+        "nama_anggota": "W"
+    },
+    {
+        "kode": "TRX0001",
+        "tanggal": "04-12-2026",
+        "nim": "040",
+        "minggu": 1,
+        "anggota_dihapus": true,
+        "nominal": 5000,
+        "nama_anggota": "Ewqe"
+    },
+    {
+        "kode": "TRX0001",
+        "tanggal": "04-12-2026",
+        "nim": "045",
+        "minggu": 1,
+        "anggota_dihapus": true,
+        "nominal": 5000,
+        "nama_anggota": "Wqe"
+    }
+]
