@@ -128,7 +128,6 @@ def simpan_kas_harian(tanggal, jenis, nim, minggu, nominal):
         "tanggal": tanggal,
         "nim": nim,
         "minggu": minggu,
-        "anggota_dihapus": False,
         "nominal": nominal
     })
 

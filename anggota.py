@@ -107,10 +107,16 @@ def detail_anggota():
 
     anggota = data_anggota[index]
     nim = anggota["nim"]
+    status_anggota = anggota.get("status", "aktif")
     minggu_lunas = sorted(daftar_minggu_lunas(nim))
 
+    if status_anggota == "tidak aktif":
+        batas_minggu = anggota.get("minggu_keluar", JUMLAH_MINGGU)
+    else:
+        batas_minggu = JUMLAH_MINGGU
+
     belum_lunas = []
-    for minggu in range(1, JUMLAH_MINGGU + 1):
+    for minggu in range(1, batas_minggu + 1):
         if minggu not in minggu_lunas:
             belum_lunas.append(str(minggu))
 
@@ -131,11 +137,10 @@ def detail_anggota():
     tabel_info.add_row(["NIM", nim])
     tabel_info.add_row(["Nama Lengkap", anggota["nama"]])
 
-    status_anggota = anggota.get("status", "aktif")
     if status_anggota == "aktif":
         tabel_info.add_row(["Status", Fore.GREEN + "Anggota Aktif" + Style.RESET_ALL])
     else:
-        tabel_info.add_row(["Status", Fore.RED + "Anggota Tidak Aktif / Dihapus" + Style.RESET_ALL])
+        tabel_info.add_row(["Status", Fore.RED + f"Tidak Aktif (Sampai Minggu {batas_minggu})" + Style.RESET_ALL])
 
     tabel_info.add_row(["Minggu Lunas", teks_lunas])
     tabel_info.add_row(["Minggu Belum Lunas", teks_belum])
@@ -291,7 +296,6 @@ def hapus_anggota():
         return
 
     index = pilih_anggota("Masukkan NIM anggota yang ingin dihapus: ")
-
     if index is None:
         return
 
@@ -310,21 +314,26 @@ def hapus_anggota():
 
     elif jumlah > 0:
         print(f"\n{anggota['nama']} memiliki {jumlah} riwayat pembayaran kas.")
-        print("Riwayat tidak dihapus, hanya ditandai sebagai anggota dihapus.")
+        print("Riwayat tidak dihapus, hanya ditandai sebagai anggota tidak aktif.")
 
-        if konfirmasi(f"Yakin ingin menghapus {anggota['nama']} ({anggota['nim']})?"):
-            for p in data_pembayaran_kas:
-                if p["nim"] == anggota["nim"]:
-                    p["anggota_dihapus"] = True
-                    p["nama_anggota"] = anggota["nama"]  
-            simpan_data_pembayaran_kas()
+        print(f"\nKetik 0 untuk batal.")
+        while True:
+            teks = input(f"Anggota aktif sampai minggu ke berapa? (1-{JUMLAH_MINGGU}): ").strip()
+            if teks == "0":
+                print("\nPenghapusan dibatalkan.")
+                tombol_kembali()
+                return
+            if teks.isdigit() and 1 <= int(teks) <= JUMLAH_MINGGU:
+                minggu_keluar = int(teks)
+                break
+            print(f"Masukkan angka antara 1 sampai {JUMLAH_MINGGU}!")
 
-            for a in data_anggota:
-                if a["nim"] == anggota["nim"]:
-                    a["status"] = "tidak aktif"
-                    break
+        if konfirmasi(f"Yakin menonaktifkan {anggota['nama']} ({anggota['nim']}) setelah minggu ke-{minggu_keluar}?"):
+            data_anggota[index]["status"] = "tidak aktif"
+            data_anggota[index]["minggu_keluar"] = minggu_keluar
             simpan_data_anggota()
-            print("\nAnggota berhasil dihapus!")
+            print("\nAnggota berhasil dinonaktifkan!")
         else:
             print("\nPenghapusan dibatalkan.")
+
     tombol_kembali()

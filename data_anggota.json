@@ -1,22 +1,13 @@
 [
     {
-        "nim": "049",
-        "nama": "W",
-        "status": "tidak aktif"
-    },
-    {
-        "nim": "050",
-        "nama": "Qwe",
+        "nim": "101",
+        "nama": "Mentari",
         "status": "aktif"
     },
     {
-        "nim": "040",
-        "nama": "Ewqe",
-        "status": "tidak aktif"
-    },
-    {
-        "nim": "045",
-        "nama": "Wqe",
-        "status": "tidak aktif"
+        "nim": "102",
+        "nama": "Jeky",
+        "status": "tidak aktif",
+        "minggu_keluar": 4
     }
 ]
